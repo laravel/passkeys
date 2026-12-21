@@ -1,0 +1,62 @@
+name: Bug Report
+description: "Report something that's broken."
+body:
+    - type: markdown
+      attributes:
+          value: "Please read [our full contribution guide](https://laravel.com/docs/contributions#bug-reports) before submitting bug reports."
+    - type: input
+      attributes:
+          label: npm Package Version
+          description: Provide the @laravel/passkeys (npm) version that you are using.
+          placeholder: 0.4.1
+      validations:
+          required: true
+    - type: input
+      attributes:
+          label: Composer Package Version
+          description: If applicable, provide the laravel/passkeys (Composer) version that you are using.
+      validations:
+          required: false
+    - type: input
+      attributes:
+          label: Laravel Version
+          description: Provide the Laravel version that you are using. [Please ensure it is still supported.](https://laravel.com/docs/releases#support-policy)
+      validations:
+          required: true
+    - type: dropdown
+      attributes:
+          label: Framework Helper
+          description: Which entry point are you using?
+          options:
+              - None (core API)
+              - React
+              - Vue
+              - Svelte
+      validations:
+          required: true
+    - type: input
+      attributes:
+          label: Browser & Operating System
+          description: Provide the browser and operating system versions you're using to reproduce the bug.
+          placeholder: Safari 26.1 on macOS 26.1
+      validations:
+          required: true
+    - type: input
+      attributes:
+          label: Passkey Provider
+          description: If applicable, provide the passkey provider or security key you are using.
+          placeholder: iCloud Keychain, 1Password, YubiKey 5
+      validations:
+          required: false
+    - type: textarea
+      attributes:
+          label: Description
+          description: Provide a detailed description of the issue you are facing.
+      validations:
+          required: true
+    - type: textarea
+      attributes:
+          label: Steps To Reproduce
+          description: Provide detailed steps to reproduce your issue. If necessary, please provide a GitHub repository to demonstrate your issue using `laravel new bug-report --github="--public"`.
+      validations:
+          required: true

@@ -6,14 +6,14 @@ body:
           value: "Please read [our full contribution guide](https://laravel.com/docs/contributions#bug-reports) before submitting bug reports."
     - type: input
       attributes:
-          label: "@laravel/passkeys Version"
+          label: npm Package Version
           description: Provide the @laravel/passkeys (npm) version that you are using.
           placeholder: 0.4.1
       validations:
           required: true
     - type: input
       attributes:
-          label: laravel/passkeys Version
+          label: Composer Package Version
           description: If applicable, provide the laravel/passkeys (Composer) version that you are using.
       validations:
           required: false

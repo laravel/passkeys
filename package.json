@@ -92,7 +92,7 @@
         "vue": "^3.3.0",
         "@vue/test-utils": "^2.4.0",
         "@sveltejs/vite-plugin-svelte": "^7.1.2",
-        "react": "^18.2.0",
+        "react": "^19.3.1",
         "react-dom": "^18.2.0"
     },
     "engines": {

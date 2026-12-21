@@ -5,8 +5,23 @@ updates:
       schedule:
           interval: "weekly"
       cooldown:
-          default-days: 5
+          default-days: 7
       groups:
           github-actions:
               patterns:
                   - "*"
+
+    - package-ecosystem: "npm"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+      cooldown:
+          default-days: 7
+          semver-major-days: 30
+      # A major or a runtime dependency in the group would stop the whole group from auto-merging.
+      groups:
+          npm-dev:
+              dependency-type: "development"
+              update-types:
+                  - "minor"
+                  - "patch"

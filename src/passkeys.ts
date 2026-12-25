@@ -22,6 +22,8 @@ import type {
     VerifyResponse,
 } from "./types";
 
+let pendingAutofill: AbortController | null = null;
+
 /**
  * Passkeys client for Laravel applications.
  */
@@ -133,42 +135,63 @@ export const Passkeys = {
             return;
         }
 
-        const supportsAutofill = await this.isAutofillSupported();
-
-        if (!supportsAutofill) {
-            return;
-        }
+        pendingAutofill?.abort();
+        const controller = new AbortController();
+        pendingAutofill = controller;
 
         try {
-            const routes = resolveRoutes(options, {
-                options: defaultRoutes.verifyOptions,
-                submit: defaultRoutes.verifySubmit,
-            });
+            const supportsAutofill = await this.isAutofillSupported();
 
-            const { options: optionsJSON } = await get<VerifyOptionsResponse>(
-                routes.optionsRoute,
-            );
-
-            const credential = await startAuthentication({
-                optionsJSON,
-                useBrowserAutofill: true,
-            });
-
-            const request: VerifyRequest = {
-                credential,
-                remember: resolveRemember(options.remember),
-            };
-
-            return await post<VerifyResponse>(routes.submitRoute, request);
-        } catch (error) {
-            if (
-                error instanceof Error &&
-                ["AbortError", "NotAllowedError"].includes(error.name)
-            ) {
+            if (controller.signal.aborted || !supportsAutofill) {
                 return;
             }
 
-            throw toPasskeyError(error);
+            try {
+                const routes = resolveRoutes(options, {
+                    options: defaultRoutes.verifyOptions,
+                    submit: defaultRoutes.verifySubmit,
+                });
+
+                const { options: optionsJSON } =
+                    await get<VerifyOptionsResponse>(
+                        routes.optionsRoute,
+                        controller.signal,
+                    );
+
+                if (controller.signal.aborted) {
+                    return;
+                }
+
+                const credential = await startAuthentication({
+                    optionsJSON,
+                    useBrowserAutofill: true,
+                });
+
+                if (controller.signal.aborted) {
+                    return;
+                }
+
+                const request: VerifyRequest = {
+                    credential,
+                    remember: resolveRemember(options.remember),
+                };
+
+                return await post<VerifyResponse>(routes.submitRoute, request);
+            } catch (error) {
+                if (
+                    controller.signal.aborted ||
+                    (error instanceof Error &&
+                        ["AbortError", "NotAllowedError"].includes(error.name))
+                ) {
+                    return;
+                }
+
+                throw toPasskeyError(error);
+            }
+        } finally {
+            if (pendingAutofill === controller) {
+                pendingAutofill = null;
+            }
         }
     },
 
@@ -176,6 +199,8 @@ export const Passkeys = {
      * Cancel any pending passkey operation.
      */
     cancel(): void {
+        pendingAutofill?.abort();
+        pendingAutofill = null;
         WebAuthnAbortService.cancelCeremony();
     },
 };

@@ -644,6 +644,195 @@ describe("Passkeys", () => {
 
             expect(result).toBeUndefined();
         });
+
+        it("does not start authentication if verify() runs while options are still loading", async () => {
+            const autofillOptions = {
+                options: {
+                    challenge: "autofill-challenge",
+                    rpId: "example.com",
+                    allowCredentials: [],
+                },
+            };
+            const verifyOptions = {
+                options: {
+                    challenge: "verify-challenge",
+                    rpId: "example.com",
+                    allowCredentials: [],
+                },
+            };
+            const verifyResponse = { redirect: "/dashboard" };
+
+            let resolveAutofillOptions!: (value: unknown) => void;
+            let markAutofillFetched!: () => void;
+            const autofillFetchStarted = new Promise<void>((resolve) => {
+                markAutofillFetched = resolve;
+            });
+            let autofillSignal: AbortSignal | undefined;
+
+            fetchMock
+                .mockImplementationOnce((_url: string, init?: RequestInit) => {
+                    autofillSignal = init?.signal ?? undefined;
+                    markAutofillFetched();
+
+                    return new Promise((resolve) => {
+                        resolveAutofillOptions = resolve;
+                    });
+                })
+                .mockResolvedValueOnce({
+                    ok: true,
+                    json: () => Promise.resolve(verifyOptions),
+                })
+                .mockResolvedValueOnce({
+                    ok: true,
+                    json: () => Promise.resolve(verifyResponse),
+                });
+
+            let resolveVerifyAuth!: (value: unknown) => void;
+            let markVerifyPromptOpened!: () => void;
+            const verifyPromptOpened = new Promise<void>((resolve) => {
+                markVerifyPromptOpened = resolve;
+            });
+            (startAuthentication as Mock).mockImplementationOnce(() => {
+                markVerifyPromptOpened();
+
+                return new Promise((resolve) => {
+                    resolveVerifyAuth = resolve;
+                });
+            });
+
+            const autofillPromise = Passkeys.autofill();
+            await autofillFetchStarted;
+
+            const verifyPromise = Passkeys.verify();
+            await verifyPromptOpened;
+
+            expect(autofillSignal?.aborted).toBe(true);
+
+            // Simulate the slow autofill options response arriving while verify()'s prompt is open.
+            resolveAutofillOptions({
+                ok: true,
+                json: () => Promise.resolve(autofillOptions),
+            });
+
+            expect(await autofillPromise).toBeUndefined();
+            expect(startAuthentication).toHaveBeenCalledTimes(1);
+            expect(startAuthentication).toHaveBeenCalledWith({
+                optionsJSON: verifyOptions.options,
+            });
+
+            resolveVerifyAuth(mockCredential);
+            expect(await verifyPromise).toEqual(verifyResponse);
+        });
+
+        it("returns undefined without throwing when cancel() aborts the options request", async () => {
+            let markAutofillFetched!: () => void;
+            const autofillFetchStarted = new Promise<void>((resolve) => {
+                markAutofillFetched = resolve;
+            });
+
+            fetchMock.mockImplementationOnce(
+                (_url: string, init?: RequestInit) => {
+                    markAutofillFetched();
+
+                    return new Promise((_resolve, reject) => {
+                        init?.signal?.addEventListener("abort", () => {
+                            reject(new Error("Request aborted"));
+                        });
+                    });
+                },
+            );
+
+            const autofillPromise = Passkeys.autofill();
+            await autofillFetchStarted;
+
+            Passkeys.cancel();
+
+            expect(await autofillPromise).toBeUndefined();
+            expect(startAuthentication).not.toHaveBeenCalled();
+        });
+
+        it("does not fetch options if cancel() is called while checking autofill support", async () => {
+            let resolveSupport!: (value: boolean) => void;
+            (browserSupportsWebAuthnAutofill as Mock).mockImplementationOnce(
+                () =>
+                    new Promise<boolean>((resolve) => {
+                        resolveSupport = resolve;
+                    }),
+            );
+
+            const autofillPromise = Passkeys.autofill();
+
+            Passkeys.cancel();
+            resolveSupport(true);
+
+            expect(await autofillPromise).toBeUndefined();
+            expect(fetchMock).not.toHaveBeenCalled();
+            expect(startAuthentication).not.toHaveBeenCalled();
+        });
+
+        it("cancels an earlier pending autofill call when autofill() is called again", async () => {
+            const firstOptions = {
+                options: {
+                    challenge: "first-challenge",
+                    rpId: "example.com",
+                    allowCredentials: [],
+                },
+            };
+            const secondOptions = {
+                options: {
+                    challenge: "second-challenge",
+                    rpId: "example.com",
+                    allowCredentials: [],
+                },
+            };
+            const mockResponse = { redirect: "/dashboard" };
+
+            let resolveFirstOptions!: (value: unknown) => void;
+            let markFirstFetched!: () => void;
+            const firstFetchStarted = new Promise<void>((resolve) => {
+                markFirstFetched = resolve;
+            });
+            let firstSignal: AbortSignal | undefined;
+
+            fetchMock
+                .mockImplementationOnce((_url: string, init?: RequestInit) => {
+                    firstSignal = init?.signal ?? undefined;
+                    markFirstFetched();
+
+                    return new Promise((resolve) => {
+                        resolveFirstOptions = resolve;
+                    });
+                })
+                .mockResolvedValueOnce({
+                    ok: true,
+                    json: () => Promise.resolve(secondOptions),
+                })
+                .mockResolvedValueOnce({
+                    ok: true,
+                    json: () => Promise.resolve(mockResponse),
+                });
+
+            (startAuthentication as Mock).mockResolvedValueOnce(mockCredential);
+
+            const firstPromise = Passkeys.autofill();
+            await firstFetchStarted;
+
+            const secondPromise = Passkeys.autofill();
+            expect(firstSignal?.aborted).toBe(true);
+
+            resolveFirstOptions({
+                ok: true,
+                json: () => Promise.resolve(firstOptions),
+            });
+
+            expect(await firstPromise).toBeUndefined();
+            expect(await secondPromise).toEqual(mockResponse);
+            expect(startAuthentication).toHaveBeenCalledTimes(1);
+            expect(startAuthentication).toHaveBeenCalledWith({
+                optionsJSON: secondOptions.options,
+                useBrowserAutofill: true,
+            });
+        });
     });
 
     describe("cancel", () => {

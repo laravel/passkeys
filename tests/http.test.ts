@@ -182,6 +182,26 @@ describe("http", () => {
 
             await expect(get("/api/test")).resolves.toEqual({ data: "test" });
         });
+
+        it("forwards an AbortSignal when provided", async () => {
+            fetchMock.mockResolvedValue({
+                ok: true,
+                json: () => Promise.resolve({ data: "test" }),
+            });
+
+            const controller = new AbortController();
+
+            await get("/api/test", controller.signal);
+
+            expect(fetchMock).toHaveBeenCalledWith("/api/test", {
+                method: "GET",
+                headers: {
+                    Accept: "application/json",
+                },
+                credentials: "same-origin",
+                signal: controller.signal,
+            });
+        });
     });
 
     describe("post", () => {

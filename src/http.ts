@@ -78,15 +78,21 @@ const getCsrfTokenFromCookie = (): CsrfToken | null => {
 /**
  * Make a GET request to the Laravel backend.
  */
-export const get = async <T>(url: string): Promise<T> => {
-    const response = await fetch(url, {
+export const get = async <T>(url: string, signal?: AbortSignal): Promise<T> => {
+    const init: RequestInit = {
         method: "GET",
         headers: {
             Accept: "application/json",
             ...config.fetch?.headers,
         },
         credentials: config.fetch?.credentials ?? "same-origin",
-    });
+    };
+
+    if (signal) {
+        init.signal = signal;
+    }
+
+    const response = await fetch(url, init);
 
     if (!response.ok) {
         await handleErrorResponse(response);

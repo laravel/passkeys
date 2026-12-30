@@ -6,14 +6,14 @@ All notable changes to this project will be documented in this file.
 
 ### What's Changed
 
-* Fix npm audit by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/passkeys/pull/50
-* Bump the github-actions group with 2 updates by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/passkeys/pull/51
-* Bump actions/setup-node from 7.1.0 to 7.2.0 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/passkeys/pull/55
-* Fix dev dependency security alerts by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/passkeys/pull/56
-* Bump stefanzweifel/git-auto-commit-action from 7.2.1 to 7.3.1 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/passkeys/pull/58
-* Add license, contributing guide, code of conduct, and issue templates by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/passkeys/pull/59
-* Bump vite from 8.3.6 to 8.4.4 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/passkeys/pull/57
-* Auto-merge Dependabot npm updates once tests pass by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/passkeys/pull/60
+- Fix npm audit by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/passkeys/pull/50
+- Bump the github-actions group with 2 updates by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/passkeys/pull/51
+- Bump actions/setup-node from 7.1.0 to 7.2.0 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/passkeys/pull/55
+- Fix dev dependency security alerts by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/passkeys/pull/56
+- Bump stefanzweifel/git-auto-commit-action from 7.2.1 to 7.3.1 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/passkeys/pull/58
+- Add license, contributing guide, code of conduct, and issue templates by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/passkeys/pull/59
+- Bump vite from 8.3.6 to 8.4.4 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/passkeys/pull/57
+- Auto-merge Dependabot npm updates once tests pass by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/passkeys/pull/60
 
 **Full Changelog**: https://github.com/laravel/passkeys/compare/v0.4.1...v0.4.2
 
